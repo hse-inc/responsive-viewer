@@ -235,6 +235,8 @@ const PRESETS = [
 // compare：0＝1つ／3＝iPhone・iPad・PC／2＝iPhone と PC（見た目の確認の基準。吉田さん 11/06「見た目はチェッカーのスマホと PC をベースに」）
 const COMPARE = { 3: ["ip", "ipad", "pc"], 2: ["ip", "pc"] };
 const $ = (id) => document.getElementById(id);
+// iPhone・iPad（iPad は Mac と名乗るので、指で触れるかで見分ける）。iOS の Chrome も中身は Safari と同じ
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const state = { url: "", ref: "", mode: "normal", w: 390, h: 844, fit: true, compare: 0 };
 
 function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
@@ -352,7 +354,8 @@ function layout(items, fixed) {
     }
     it.s = s;
     it.f.style.width = it.w + "px"; it.f.style.height = it.h + "px";
-    it.f.style.transform = s === 1 ? "none" : `scale(${s})`;
+    if (IOS) { it.f.style.transform = "none"; it.f.style.zoom = s === 1 ? "" : String(s); }   // iPhone・iPad は縮小を zoom でかける（transform で縮めた枠は、指でスクロールできない）
+    else it.f.style.transform = s === 1 ? "none" : `scale(${s})`;
     it.box.style.width = Math.round(it.w * s) + border + "px";
     it.box.style.height = Math.round(it.h * s) + border + "px";
     it.pct.textContent = s < 1 ? `（${Math.round(s * 100)}% に縮小）` : "";
