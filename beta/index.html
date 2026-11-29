@@ -59,6 +59,9 @@ main {
   flex: 1; overflow: auto; padding: 16px max(14px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   display: flex; gap: 24px; align-items: flex-start; justify-content: center; flex-wrap: wrap;
 }
+/* iPhone・iPad：スクロールする箱（main）の中の iframe には指のスクロールが届かないため、外の箱はスクロールさせずページ全体で動かす（11/29 試験ページで、ふつうに置いた枠は全部動いた） */
+html.ios, html.ios body { height: auto; }
+html.ios main { overflow: visible; flex: none; }
 .device { display: grid; gap: 6px; justify-items: center; }
 .device .cap { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .device .cap b { color: var(--fg); font-weight: 600; }
@@ -237,6 +240,7 @@ const COMPARE = { 3: ["ip", "ipad", "pc"], 2: ["ip", "pc"] };
 const $ = (id) => document.getElementById(id);
 // iPhone・iPad（iPad は Mac と名乗るので、指で触れるかで見分ける）。iOS の Chrome も中身は Safari と同じ
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (IOS) document.documentElement.classList.add("ios");
 const state = { url: "", ref: "", mode: "normal", w: 390, h: 844, fit: true, compare: 0 };
 
 function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
@@ -328,7 +332,9 @@ function layout(items, fixed) {
   const stage = $("stage");
   const cs = getComputedStyle(stage);
   const availW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const availH = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 30;
+  // iPhone・iPad は外の箱をスクロールさせない（下の CSS）ので、箱の高さではなく画面の高さから測る
+  const stageH = IOS ? window.innerHeight - (document.querySelector("header")?.offsetHeight || 0) : stage.clientHeight;
+  const availH = stageH - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 30;
   const border = 12;
   const gap = 24;
   let per = availW;
